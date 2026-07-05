@@ -1,22 +1,33 @@
+import { useState, useEffect } from 'react'
+
 function Carte({ nom, role, avatar }) {
+    const [contacte, setContacte] = useState(false)
+
     return (
-        <div className="carte">
+        <div className="carte" style={{ backgroundColor: contacte ? "lightblue" : "white" }}>
             <div className="avatar">{avatar}</div>
             <div className="infos">
                 <p className="nom">{nom}</p>
                 <p className="role">{role}</p>
             </div>
-            <button>Contacter</button>
+            <button onClick={() => setContacte(!contacte)}>
+                {contacte ? "✅ Message envoyé !" : "Contacter"}
+            </button>
         </div>
     )
 }
 
 function App() {
-    const profils = [
-        { id: 1, nom: "Matthieu PIRON", role: "Développeur web", avatar: "MP" },
-        { id: 2, nom: "Sophie MARTIN", role: "Designer", avatar: "SM" },
-        { id: 3, nom: "Lucas BERNARD", role: "Dev backend", avatar: "LB" }
-    ]
+    const [profils, setProfils] = useState([])
+
+    useEffect(() => {
+        async function charger() {
+            const response = await fetch('https://jsonplaceholder.typicode.com/users')
+            const data = await response.json()
+            setProfils(data)
+        }
+        charger()
+    }, [])
 
     return (
         <div>
@@ -24,9 +35,9 @@ function App() {
             {profils.map(profil => (
                 <Carte
                     key={profil.id}
-                    nom={profil.nom}
-                    role={profil.role}
-                    avatar={profil.avatar}
+                    nom={profil.name}
+                    role={profil.email}
+                    avatar={profil.name.split(' ').map(m => m[0]).join('')}
                 />
             ))}
         </div>
